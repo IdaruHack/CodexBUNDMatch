@@ -260,12 +260,43 @@ class UnderstatAnalyzer:
             return self._extract_understat_players(player_rows, top_n=top_n)
 
 
+
+
+def _is_valid_date(date_text: str) -> bool:
+    try:
+        dt.datetime.strptime(date_text, "%Y-%m-%d")
+        return True
+    except ValueError:
+        return False
+
+
+def choose_query_date(date_option: str, date_text: str) -> str:
+    if date_option == "1":
+        return dt.date.today().isoformat()
+    if date_option == "2":
+        if date_text:
+            if not _is_valid_date(date_text):
+                raise ValueError("--date 格式错误，必须是 YYYY-MM-DD")
+            return date_text
+        while True:
+            user_date = input("请输入要查询的日期（格式 YYYY-MM-DD）：").strip()
+            if _is_valid_date(user_date):
+                return user_date
+            print("日期格式无效，请按 YYYY-MM-DD 重新输入。")
+    raise ValueError("--date-option 仅支持 1（当天）或 2（自定义日期）")
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="德甲当日比赛优秀球员缺阵分析")
     parser.add_argument(
+        "--date-option",
+        choices=["1", "2"],
+        default="1",
+        help="日期输入方式：1=查询当天比赛（默认），2=使用用户提供日期",
+    )
+    parser.add_argument(
         "--date",
-        default=dt.date.today().isoformat(),
-        help="查询日期，格式 YYYY-MM-DD，默认当天",
+        default="",
+        help="当 --date-option=2 时可直接传入日期（YYYY-MM-DD）",
     )
     parser.add_argument("--season", default=str(dt.date.today().year), help="赛季年份（Understat 使用）")
     parser.add_argument(
@@ -398,8 +429,9 @@ def print_human_readable(report: Dict[str, Any]) -> None:
 def main() -> int:
     args = parse_args()
     try:
+        target_date = choose_query_date(args.date_option, args.date)
         team_map = load_team_name_map(args.team_map_file)
-        report = build_report(args.date, args.season, team_map)
+        report = build_report(target_date, args.season, team_map)
     except Exception as exc:
         print(f"[ERROR] {exc}", file=sys.stderr)
         return 1
