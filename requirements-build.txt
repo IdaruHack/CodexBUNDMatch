@@ -1,0 +1,3 @@
+# 打包 GUI 为 exe 时额外依赖
+-r requirements.txt
+pyinstaller>=6.0.0

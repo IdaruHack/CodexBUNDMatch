@@ -1,0 +1,41 @@
+# 本地配置（含密钥，勿提交）
+config.py
+.env
+.env.local
+*.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+ENV/
+
+# 打包输出
+dist/
+build/
+*.egg-info/
+*.egg
+*.manifest
+*.spec.bak
+
+# Playwright 浏览器（体积大，用户自行安装）
+playwright-browsers/
+
+# 调试/临时
+*.log
+output.txt
+.cache/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# 系统
+.DS_Store
+Thumbs.db
